@@ -236,7 +236,6 @@ export class ClientesService {
     const cliente = await this.findOne(id);
 
     cliente.estado = false;
-    cliente.fecha_modificacion = new Date();
     cliente.fecha_eliminacion = new Date();
 
     await this.clienteRepository.save(cliente);

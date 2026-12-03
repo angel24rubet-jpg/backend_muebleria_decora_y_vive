@@ -53,7 +53,6 @@ export class ColoresService {
     const color = await this.findOne(id);
 
     color.estado = false;
-    color.fecha_modificacion = new Date();
     color.fecha_eliminacion = new Date();
 
     await this.colorRepository.save(color);
@@ -72,7 +71,6 @@ export class ColoresService {
     if (color.estado) {
       color.fecha_eliminacion = null;
     } else {
-      color.fecha_modificacion = new Date();
       color.fecha_eliminacion = new Date();
     }
 

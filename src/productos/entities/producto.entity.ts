@@ -3,7 +3,6 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
   ManyToOne,
   JoinColumn,
 } from "typeorm";
@@ -69,10 +68,11 @@ export class Producto {
   fecha_registro: Date;
 
   // Fecha de modificacion
-  @UpdateDateColumn({
+  @Column({
     name: "fecha_modificacion",
     type: "timestamp",
     nullable: true,
+    default: null,
   })
   fecha_modificacion: Date | null;
 

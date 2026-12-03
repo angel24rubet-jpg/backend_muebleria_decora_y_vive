@@ -3,7 +3,6 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
 } from "typeorm";
 
 @Entity("colores")
@@ -44,10 +43,11 @@ export class Color {
   fecha_registro: Date;
 
   // Fecha de modificacion
-  @UpdateDateColumn({
+  @Column({
     name: "fecha_modificacion",
     type: "timestamp",
     nullable: true,
+    default: null,
   })
   fecha_modificacion: Date | null;
 

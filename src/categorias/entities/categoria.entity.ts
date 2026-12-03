@@ -3,7 +3,6 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
 } from "typeorm";
 
 @Entity("categorias")
@@ -39,10 +38,11 @@ export class Categoria {
   })
   fecha_registro: Date;
 
-  @UpdateDateColumn({
+  @Column({
     name: "fecha_modificacion",
     type: "timestamp",
     nullable: true,
+    default: null,
   })
   fecha_modificacion: Date | null;
 

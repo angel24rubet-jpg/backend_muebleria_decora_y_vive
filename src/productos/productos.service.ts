@@ -239,8 +239,7 @@ export class ProductosService {
 
     producto.estado = false;
 
-    // Registrar fechas de modificacion y eliminacion
-    producto.fecha_modificacion = new Date();
+    // Registrar fecha de eliminacion
     producto.fecha_eliminacion = new Date();
 
     await this.productoRepository.save(producto);
@@ -278,10 +277,10 @@ export class ProductosService {
     );
 
     if (coloresRegistrados.length !== idsColores.length) {
-      throw new BadRequestException("Uno o más colores no existen");
+      throw new BadRequestException("Uno o mas colores no existen");
     }
 
-    // Verificar que los colores estén activos
+    // Verificar que los colores esten activos
     if (coloresRegistrados.some((color) => !color.estado)) {
       throw new BadRequestException("No se pueden asignar colores inactivos");
     }
@@ -305,6 +304,11 @@ export class ProductosService {
     });
 
     await this.productoColorRepository.save(relaciones);
+
+    // Registrar fecha de modificacion del producto
+    producto.fecha_modificacion = new Date();
+
+    await this.productoRepository.save(producto);
 
     return await this.findOne(id);
   }

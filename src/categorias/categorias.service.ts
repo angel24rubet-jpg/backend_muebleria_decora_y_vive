@@ -44,6 +44,8 @@ export class CategoriasService {
 
     Object.assign(categoria, updateCategoriaDto);
 
+    categoria.fecha_modificacion = new Date();
+
     return await this.categoriaRepository.save(categoria);
   }
 
