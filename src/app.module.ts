@@ -30,8 +30,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      autoLoadEntities: true,
       synchronize: true,
+      autoLoadEntities: true,
+      ssl: 
+        {rejectUnauthorized: false
+
+        }
+      
     }),
 
     CategoriasModule,
