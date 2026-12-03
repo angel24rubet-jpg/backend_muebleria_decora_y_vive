@@ -298,58 +298,66 @@ export class PedidosService {
     });
   }
 
-  async continuarPedido(id_pedido: number) {
-    return this.dataSource.transaction(async (manager) => {
-      const pedido = await manager.findOne(Pedido, {
-        where: { id_pedido },
-        relations: {
-          pagos: true,
-        },
-        lock: { mode: "pessimistic_write" },
-      });
+  
+async continuarPedido(id_pedido: number) {
+  return this.dataSource.transaction(async (manager) => {
+    // Bloquear solamente el pedido
+    const pedido = await manager
+      .createQueryBuilder(Pedido, "pedido")
+      .setLock("pessimistic_write", undefined, ["pedido"])
+      .where("pedido.id_pedido = :id_pedido", { id_pedido })
+      .getOne();
 
-      if (!pedido) {
-        throw new NotFoundException("Pedido no encontrado");
-      }
+    if (!pedido) {
+      throw new NotFoundException("Pedido no encontrado");
+    }
 
-      if (
-        pedido.estado_pedido === "CANCELADO" ||
-        pedido.estado_pedido === "ENTREGADO"
-      ) {
-        throw new BadRequestException(
-          "No se puede continuar un pedido cancelado o entregado",
-        );
-      }
-
-      if (pedido.estado_pago !== "RECHAZADO") {
-        throw new BadRequestException("El pedido no tiene un pago rechazado");
-      }
-
-      const pagoRechazado = pedido.pagos.find(
-        (pago) => pago.estado_pago === "RECHAZADO",
+    if (
+      pedido.estado_pedido === "CANCELADO" ||
+      pedido.estado_pedido === "ENTREGADO"
+    ) {
+      throw new BadRequestException(
+        "No se puede continuar un pedido cancelado o entregado",
       );
+    }
 
-      if (!pagoRechazado) {
-        throw new BadRequestException(
-          "No se encontró un registro de pago rechazado",
-        );
-      }
+    if (pedido.estado_pago !== "RECHAZADO") {
+      throw new BadRequestException("El pedido no tiene un pago rechazado");
+    }
 
-      pagoRechazado.estado_pago = "PAGADO";
-      pagoRechazado.observacion = "";
-
-      pedido.estado_pago = "PAGADO";
-      pedido.estado_pedido = "CONFIRMADO";
-
-      await manager.save(PagoPedido, pagoRechazado);
-      await manager.save(Pedido, pedido);
-
-      return {
-        mensaje: "Pedido reactivado y confirmado correctamente",
-        pedido,
-      };
+    // Buscar y bloquear el pago rechazado por separado
+    const pagoRechazado = await manager.findOne(PagoPedido, {
+      where: {
+        pedido: { id_pedido },
+        estado_pago: "RECHAZADO",
+      },
+      lock: { mode: "pessimistic_write" },
     });
-  }
+
+    if (!pagoRechazado) {
+      throw new BadRequestException(
+        "No se encontró un registro de pago rechazado",
+      );
+    }
+
+    // Actualizar el pago
+    pagoRechazado.estado_pago = "PAGADO";
+    pagoRechazado.observacion = "";
+
+    // Actualizar el pedido
+    pedido.estado_pago = "PAGADO";
+    pedido.estado_pedido = "CONFIRMADO";
+
+    await manager.save(PagoPedido, pagoRechazado);
+    await manager.save(Pedido, pedido);
+
+    return {
+      mensaje: "Pedido reactivado y confirmado correctamente",
+      pedido,
+    };
+  });
+}
+
 
   async cancelarPedido(
     id_pedido: number,
